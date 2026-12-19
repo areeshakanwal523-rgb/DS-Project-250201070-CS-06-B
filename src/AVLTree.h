@@ -72,6 +72,31 @@ class AVLTree {
         return rebalance(n);
     }
 
+    static Node* minNode(Node* n) {
+        while (n->left) n = n->left;
+        return n;
+    }
+
+    // Delete a node by id; returns the new root of this subtree.
+    Node* removeNode(Node* n, const std::string& id, bool& found) {
+        if (!n) return 0;
+        if (id < n->data.id) n->left = removeNode(n->left, id, found);
+        else if (id > n->data.id) n->right = removeNode(n->right, id, found);
+        else {
+            found = true;
+            if (!n->left || !n->right) {               // 0 or 1 child
+                Node* child = n->left ? n->left : n->right;
+                delete n;
+                return child;
+            }
+            Node* s = minNode(n->right);               // 2 children: inorder successor
+            n->data = s->data;
+            bool dummy = false;
+            n->right = removeNode(n->right, s->data.id, dummy);
+        }
+        return rebalance(n);
+    }
+
     static void destroy(Node* n) {
         if (!n) return;
         destroy(n->left);
@@ -104,6 +129,16 @@ public:
         return true;
     }
 
+    // Delete baggage by id.
+    bool remove(const std::string& id) {
+        bool found = false;
+        root = removeNode(root, id, found);
+        if (found) count--;
+        return found;
+    }
+
     // Memory used in bytes (approximate): data + 2 pointers + height per node.
     size_t memoryBytes() const { return sizeof(*this) + count * sizeof(Node); }
 };
+
+
